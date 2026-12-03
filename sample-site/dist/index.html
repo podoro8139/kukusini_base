@@ -317,30 +317,22 @@ body.kk { background: var(--kk-bg); color: var(--kk-ink); font-family: var(--kk-
 @media (prefers-reduced-motion: reduce) { .kk * { transition: none !important; } }
 </style>
 <style>
-/* ===== サンプルサイト用の追加（愛犬の写真・動画） ===== */
+/* ===== サンプルサイト用の追加（トップのスライド） ===== */
 .kk-sample-bar { background: #2f4a3a; color: #f3efe6; font: 12.5px/1.6 "Noto Sans JP", sans-serif; text-align: center; padding: 8px 16px; }
 .kk-sample-bar a { color: #f3efe6; text-decoration: underline; text-underline-offset: 3px; margin-left: 10px; white-space: nowrap; }
-.kk-dogs { background: var(--kk-paper); border-top: 1px solid var(--kk-line); border-bottom: 1px solid var(--kk-line); }
-.kk-dogs-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.kk-dogs-movie { margin: 0; border-radius: 6px; overflow: hidden; aspect-ratio: 9 / 16; background: #2a302b; }
-.kk-dogs-movie video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.kk-dogs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.kk-dogs-grid img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; display: block; }
-.kk-dogs-grid img:first-child { grid-column: 1 / -1; }
-.kk-dogs-note { font-size: 12px; color: var(--kk-muted); margin: 14px 0 0; }
+.kk-slider { position: relative; overflow: hidden; }
+.kk-slider .kk-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.kk-slider .kk-slide:first-child { position: relative; }
+.kk-slider .kk-slide.is-on { opacity: 1; }
+.kk-slider .kk-slide img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; }
+.kk-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+.kk-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 253, 249, .55); cursor: pointer; }
+.kk-dots button.is-on { background: #fffdf9; }
 @media (max-width: 800px) {
-  .kk-dogs-row { grid-template-columns: minmax(0, 1fr); }
-  .kk-dogs-movie { aspect-ratio: 4 / 5; }
+  .kk-slider .kk-slide img { aspect-ratio: 4 / 3; }
+  .kk-dots { bottom: 10px; }
 }
-.kk-voice-dog { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 14px; }
-.kk-eating { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-.kk-eating video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; background: #2a302b; }
-.kk-eating h2 { font-family: var(--kk-mincho); font-weight: 500; font-size: 22px; line-height: 1.6; margin: 0 0 12px; }
-.kk-eating p { margin: 0; color: var(--kk-muted); font-size: 14px; }
-@media (max-width: 800px) { .kk-eating { grid-template-columns: minmax(0, 1fr); } }
-.kk-band { margin: 0; }
-.kk-band img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: center 15%; display: block; }
-@media (max-width: 800px) { .kk-band img { aspect-ratio: 3 / 2; } }
+@media (prefers-reduced-motion: reduce) { .kk-slider .kk-slide { transition: none; } }
 .kk-page-body { max-width: 760px; margin: 0 auto; padding: 0 20px 56px; font-size: 14.5px; }
 .kk-page-body table { width: 100%; border-collapse: collapse; }
 .kk-page-body th, .kk-page-body td { text-align: left; vertical-align: top; padding: 14px 12px; border-bottom: 1px solid var(--kk-line); }
@@ -353,7 +345,7 @@ body.kk { background: var(--kk-bg); color: var(--kk-ink); font-family: var(--kk-
 .kk-pending { color: var(--kk-muted); }
 </style>
 </head>
-<body id="shopTopPage" class="shop template kk"><div class="kk-sample-bar">サンプルサイトです（写真・動画・文章は仮）<a href="memo.html">写真の使い方メモ</a><a href="pages.html">ページ一覧</a></div>
+<body id="shopTopPage" class="shop template kk"><div class="kk-sample-bar">サンプルサイトです（トップの写真をいただいた写真に差し替えています）<a href="memo.html">写真のお願い</a><a href="pages.html">ページ一覧</a></div>
 
 
 
@@ -390,7 +382,33 @@ body.kk { background: var(--kk-bg); color: var(--kk-ink); font-family: var(--kk-
             <p class="kk-catch">うちの子のために、<br>素材からつくり方まで。</p>
             <p class="kk-hero-lead">うちの子に、安心して「おいしいよ」と渡せるものを。淡路どりのジャーキーです。</p>
         </div>
-        <div class="kk-hero-img"><img src="img/lineup.jpg" alt="淡路どりジャーキーのパッケージ" width="1600" height="800"></div>
+        <div class="kk-hero-img kk-slider" aria-roledescription="carousel" aria-label="トップの写真">
+                <div class="kk-slide is-on"><picture><source media="(max-width: 800px)" srcset="img/slide-1-sp.jpg"><img src="img/slide-1.jpg" alt="手からジャーキーを食べるトイプードル" width="1600" height="700"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-2-sp.jpg"><img src="img/slide-2.jpg" alt="ジャーキーに鼻を近づけるトイプードル" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-3-sp.jpg"><img src="img/slide-3.jpg" alt="こちらを見つめるトイプードル" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-4-sp.jpg"><img src="img/slide-4.jpg" alt="こちらを見上げる黒い犬" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-dots" role="tablist" aria-label="写真の切り替え"></div>
+            </div>
+            <script>
+            (function () {
+                var root = document.currentScript.previousElementSibling;
+                var slides = root.querySelectorAll('.kk-slide'), dots = root.querySelector('.kk-dots'), cur = 0, timer;
+                function go(n) {
+                    slides[cur].classList.remove('is-on'); dots.children[cur].classList.remove('is-on');
+                    cur = (n + slides.length) % slides.length;
+                    slides[cur].classList.add('is-on'); dots.children[cur].classList.add('is-on');
+                }
+                function start() { clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 5000); }
+                slides.forEach(function (s, i) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '枚目');
+                    if (i === 0) b.className = 'is-on';
+                    b.addEventListener('click', function () { go(i); start(); });
+                    dots.appendChild(b);
+                });
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+            })();
+            </script>
         <div class="kk-in">
             <div class="kk-banners">
                 <a class="kk-bn" href="item.html">
@@ -407,29 +425,6 @@ body.kk { background: var(--kk-bg); color: var(--kk-ink); font-family: var(--kk-
         </div>
     </section>
 
-
-    <!-- サンプル：愛犬の写真・動画 -->
-    <section class="kk-sec kk-dogs">
-        <div class="kk-in">
-            <p class="kk-eyebrow">With Dogs</p>
-            <h2 class="kk-h2">うちの子の、<br>「おいしい」の顔。</h2>
-            <div class="kk-dogs-row">
-                <figure class="kk-dogs-movie">
-                    <video src="img/dog-tall.mp4" poster="img/dog-tall-poster.jpg" autoplay muted loop playsinline aria-label="ジャーキーを食べる黒い犬の動画"></video>
-                </figure>
-                <div>
-                    <div class="kk-dogs-grid">
-                        <img src="img/dog-wide-1.jpg" alt="手からジャーキーを食べるトイプードル" width="1272" height="848" loading="lazy">
-                        <img src="img/dog-wide-3.jpg" alt="ジャーキーをかじるトイプードル" width="964" height="643" loading="lazy">
-                        <img src="img/dog-wide-4.jpg" alt="ジャーキーをくわえる黒い犬" width="720" height="480" loading="lazy">
-                        <img src="img/dog-wide-2.jpg" alt="おすわりしてジャーキーを待つトイプードル" width="973" height="649" loading="lazy">
-                        <img src="img/dog-wide-5.jpg" alt="ジャーキーを見つめる黒い犬" width="960" height="640" loading="lazy">
-                    </div>
-                    <p class="kk-dogs-note">※ サンプルの写真・動画です（ご友人の愛犬）。本番では、パッケージも一緒に写った横向きの写真に差し替える想定です。</p>
-                </div>
-            </div>
-        </div>
-    </section>
     <section class="kk-sec">
         <div class="kk-in">
             <div class="kk-story-head">
@@ -625,9 +620,9 @@ body.kk { background: var(--kk-bg); color: var(--kk-ink); font-family: var(--kk-
             <p class="kk-eyebrow">Voices</p>
             <h2 class="kk-h2">お客さまの声</h2>
             <div class="kk-voices">
-                <p class="kk-voice"><img class="kk-voice-dog" src="img/voice-3.jpg" alt="" width="320" height="320">何も食べられなくなった老犬が、ささみだけは最後まで食べてくれました。<small>ささみ</small></p>
-                <p class="kk-voice"><img class="kk-voice-dog" src="img/voice-2.jpg" alt="" width="320" height="320">腎臓の関係でささみをあげられなくなりましたが、むねなら食べられます。<small>むね</small></p>
-                <p class="kk-voice"><img class="kk-voice-dog" src="img/voice-1.jpg" alt="" width="320" height="320">硬いものをあげたいけれど歯が心配で。砂肝なら安心してあげられます。<small>砂肝</small></p>
+                <p class="kk-voice">何も食べられなくなった老犬が、ささみだけは最後まで食べてくれました。<small>ささみ</small></p>
+                <p class="kk-voice">腎臓の関係でささみをあげられなくなりましたが、むねなら食べられます。<small>むね</small></p>
+                <p class="kk-voice">硬いものをあげたいけれど歯が心配で。砂肝なら安心してあげられます。<small>砂肝</small></p>
             </div>
         </div>
     </section>

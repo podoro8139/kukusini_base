@@ -1,12 +1,12 @@
-"""サンプルサイト（愛犬の写真・動画入り）を書き出して ZIP にする。
+"""サンプルサイト（トップのスライドを愛犬の写真に差し替え）を書き出して ZIP にする。
 
 使い方:  python3 sample-site/build.py
 出力先:  sample-site/dist/            … そのまま Netlify などに置ける静的サイト
          sample-site/kukusini-sample-site.zip
 
-BASE 用テンプレート（theme/kukusini-v1.template.html）を見本データで展開したものに、
-友人の愛犬の写真・動画（sample-site/assets/）を差し込んで「こう使うかも」を見せる。
-テンプレート本体は変えない（差し込みはこのスクリプトの中だけ）。
+BASE 用テンプレート（theme/kukusini-v1.template.html）を見本データで展開し、
+トップのメイン画像（スライド）だけを、ご友人からいただいた愛犬の写真（sample-site/assets/）に差し替える。
+テンプレート本体は変えない（差し替えはこのスクリプトの中だけ）。
 """
 import importlib.util
 import json
@@ -28,30 +28,22 @@ spec.loader.exec_module(tb)
 # ---------- 差し込むもの ----------
 
 CSS = """<style>
-/* ===== サンプルサイト用の追加（愛犬の写真・動画） ===== */
+/* ===== サンプルサイト用の追加（トップのスライド） ===== */
 .kk-sample-bar { background: #2f4a3a; color: #f3efe6; font: 12.5px/1.6 "Noto Sans JP", sans-serif; text-align: center; padding: 8px 16px; }
 .kk-sample-bar a { color: #f3efe6; text-decoration: underline; text-underline-offset: 3px; margin-left: 10px; white-space: nowrap; }
-.kk-dogs { background: var(--kk-paper); border-top: 1px solid var(--kk-line); border-bottom: 1px solid var(--kk-line); }
-.kk-dogs-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.kk-dogs-movie { margin: 0; border-radius: 6px; overflow: hidden; aspect-ratio: 9 / 16; background: #2a302b; }
-.kk-dogs-movie video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.kk-dogs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.kk-dogs-grid img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; display: block; }
-.kk-dogs-grid img:first-child { grid-column: 1 / -1; }
-.kk-dogs-note { font-size: 12px; color: var(--kk-muted); margin: 14px 0 0; }
+.kk-slider { position: relative; overflow: hidden; }
+.kk-slider .kk-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.kk-slider .kk-slide:first-child { position: relative; }
+.kk-slider .kk-slide.is-on { opacity: 1; }
+.kk-slider .kk-slide img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; }
+.kk-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+.kk-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 253, 249, .55); cursor: pointer; }
+.kk-dots button.is-on { background: #fffdf9; }
 @media (max-width: 800px) {
-  .kk-dogs-row { grid-template-columns: minmax(0, 1fr); }
-  .kk-dogs-movie { aspect-ratio: 4 / 5; }
+  .kk-slider .kk-slide img { aspect-ratio: 4 / 3; }
+  .kk-dots { bottom: 10px; }
 }
-.kk-voice-dog { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 14px; }
-.kk-eating { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-.kk-eating video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; background: #2a302b; }
-.kk-eating h2 { font-family: var(--kk-mincho); font-weight: 500; font-size: 22px; line-height: 1.6; margin: 0 0 12px; }
-.kk-eating p { margin: 0; color: var(--kk-muted); font-size: 14px; }
-@media (max-width: 800px) { .kk-eating { grid-template-columns: minmax(0, 1fr); } }
-.kk-band { margin: 0; }
-.kk-band img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: center 15%; display: block; }
-@media (max-width: 800px) { .kk-band img { aspect-ratio: 3 / 2; } }
+@media (prefers-reduced-motion: reduce) { .kk-slider .kk-slide { transition: none; } }
 .kk-page-body { max-width: 760px; margin: 0 auto; padding: 0 20px 56px; font-size: 14.5px; }
 .kk-page-body table { width: 100%; border-collapse: collapse; }
 .kk-page-body th, .kk-page-body td { text-align: left; vertical-align: top; padding: 14px 12px; border-bottom: 1px solid var(--kk-line); }
@@ -64,50 +56,33 @@ CSS = """<style>
 .kk-pending { color: var(--kk-muted); }
 </style>"""
 
-DOGS_SECTION = """
-    <!-- サンプル：愛犬の写真・動画 -->
-    <section class="kk-sec kk-dogs">
-        <div class="kk-in">
-            <p class="kk-eyebrow">With Dogs</p>
-            <h2 class="kk-h2">うちの子の、<br>「おいしい」の顔。</h2>
-            <div class="kk-dogs-row">
-                <figure class="kk-dogs-movie">
-                    <video src="img/dog-tall.mp4" poster="img/dog-tall-poster.jpg" autoplay muted loop playsinline aria-label="ジャーキーを食べる黒い犬の動画"></video>
-                </figure>
-                <div>
-                    <div class="kk-dogs-grid">
-                        <img src="img/dog-wide-1.jpg" alt="手からジャーキーを食べるトイプードル" width="1272" height="848" loading="lazy">
-                        <img src="img/dog-wide-3.jpg" alt="ジャーキーをかじるトイプードル" width="964" height="643" loading="lazy">
-                        <img src="img/dog-wide-4.jpg" alt="ジャーキーをくわえる黒い犬" width="720" height="480" loading="lazy">
-                        <img src="img/dog-wide-2.jpg" alt="おすわりしてジャーキーを待つトイプードル" width="973" height="649" loading="lazy">
-                        <img src="img/dog-wide-5.jpg" alt="ジャーキーを見つめる黒い犬" width="960" height="640" loading="lazy">
-                    </div>
-                    <p class="kk-dogs-note">※ サンプルの写真・動画です（ご友人の愛犬）。本番では、パッケージも一緒に写った横向きの写真に差し替える想定です。</p>
-                </div>
+SLIDER = """<div class="kk-hero-img kk-slider" aria-roledescription="carousel" aria-label="トップの写真">
+                <div class="kk-slide is-on"><picture><source media="(max-width: 800px)" srcset="img/slide-1-sp.jpg"><img src="img/slide-1.jpg" alt="手からジャーキーを食べるトイプードル" width="1600" height="700"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-2-sp.jpg"><img src="img/slide-2.jpg" alt="ジャーキーに鼻を近づけるトイプードル" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-3-sp.jpg"><img src="img/slide-3.jpg" alt="こちらを見つめるトイプードル" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-slide"><picture><source media="(max-width: 800px)" srcset="img/slide-4-sp.jpg"><img src="img/slide-4.jpg" alt="こちらを見上げる黒い犬" width="1600" height="700" loading="lazy"></picture></div>
+                <div class="kk-dots" role="tablist" aria-label="写真の切り替え"></div>
             </div>
-        </div>
-    </section>
-"""
-
-EATING_SECTION = """
-    <!-- サンプル：商品ページの「食べているところ」 -->
-    <section class="kk-sec" style="padding-top: 8px;">
-        <div class="kk-in kk-eating">
-            <video src="img/dog-wide.mp4" poster="img/dog-wide-poster.jpg" autoplay muted loop playsinline aria-label="手からジャーキーを食べるトイプードルの動画"></video>
-            <div>
-                <p class="kk-eyebrow">Eating</p>
-                <h2>手で割って、<br>そのまま一口。</h2>
-                <p>ちいさな子でも食べやすい大きさに、手で割ってあげられます。（サンプル動画）</p>
-            </div>
-        </div>
-    </section>
-"""
-
-ABOUT_BAND = """
-    <figure class="kk-band"><img src="img/dog-wide-2.jpg" alt="おすわりしてジャーキーを待つトイプードル" width="973" height="649" loading="lazy"></figure>
-"""
-
-VOICE_IMG = ["voice-3.jpg", "voice-2.jpg", "voice-1.jpg"]
+            <script>
+            (function () {
+                var root = document.currentScript.previousElementSibling;
+                var slides = root.querySelectorAll('.kk-slide'), dots = root.querySelector('.kk-dots'), cur = 0, timer;
+                function go(n) {
+                    slides[cur].classList.remove('is-on'); dots.children[cur].classList.remove('is-on');
+                    cur = (n + slides.length) % slides.length;
+                    slides[cur].classList.add('is-on'); dots.children[cur].classList.add('is-on');
+                }
+                function start() { clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 5000); }
+                slides.forEach(function (s, i) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '枚目');
+                    if (i === 0) b.className = 'is-on';
+                    b.addEventListener('click', function () { go(i); start(); });
+                    dots.appendChild(b);
+                });
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+            })();
+            </script>"""
 
 CONTACT_FORM = """<div class="kk-page-body">
 <p class="kk-pending">（ここは BASE が出すお問い合わせフォームです。項目は変えられないため、見た目の確認用の見本を置いています）</p>
@@ -139,28 +114,20 @@ PRIVACY = """<section class="kk-sec" style="padding-bottom: 0;"><div class="kk-i
 <h3>4. お問い合わせ</h3><p><a href="contact.html">お問い合わせフォーム</a>よりご連絡ください。</p>
 <p class="kk-pending" style="margin-top:16px;">※ 文面はサンプルです。本番は BASE の管理画面に入力した内容が表示されます。</p></div>"""
 
-BAR = ('<div class="kk-sample-bar">サンプルサイトです（写真・動画・文章は仮）'
-       '<a href="memo.html">写真の使い方メモ</a><a href="pages.html">ページ一覧</a></div>')
+BAR = ('<div class="kk-sample-bar">サンプルサイトです（トップの写真をいただいた写真に差し替えています）'
+       '<a href="memo.html">写真のお願い</a><a href="pages.html">ページ一覧</a></div>')
 
 
 def inject_template(tpl: str) -> str:
-    """テンプレートの文字列に、サンプル用の写真・動画を差し込む。"""
+    """テンプレートの文字列の、トップのメイン画像をスライドに差し替える。"""
     def once(text, old, new):
         if text.count(old) < 1:
             raise SystemExit(f"差し込み位置が見つかりません: {old[:40]}")
         return text.replace(old, new, 1)
 
     tpl = once(tpl, "</head>", CSS + "\n</head>")
-    # トップ：ファーストビューのすぐ下に「愛犬の写真・動画」
-    tpl = once(tpl, '    <section class="kk-sec">\n        <div class="kk-in">\n            <div class="kk-story-head">',
-               DOGS_SECTION + '    <section class="kk-sec">\n        <div class="kk-in">\n            <div class="kk-story-head">')
-    # トップ：お客さまの声に愛犬のアイコン
-    for i, img in enumerate(VOICE_IMG):
-        tpl = re.sub(r'<p class="kk-voice">(?!<img)', f'<p class="kk-voice"><img class="kk-voice-dog" src="img/{img}" alt="" width="320" height="320">', tpl, count=1)
-    # 商品詳細：関連商品の前に「食べているところ」
-    tpl = once(tpl, "    {block:HasRelatedItems}\n    <section class=\"kuku-item-extras\"", EATING_SECTION + "    {block:HasRelatedItems}\n    <section class=\"kuku-item-extras\"")
-    # About：「家族の幸せ」の下に横長の写真
-    tpl = once(tpl, '    <section class="kk-sec kk-awaji" id="kk-awajidori">', ABOUT_BAND + '    <section class="kk-sec kk-awaji" id="kk-awajidori">')
+    # トップのメイン画像（1枚）を、いただいた写真のスライドに差し替える
+    tpl = once(tpl, '<div class="kk-hero-img"><img src="__IMG_LINEUP__" alt="淡路どりジャーキーのパッケージ" width="1600" height="800"></div>', SLIDER)
     return tpl
 
 
@@ -203,9 +170,8 @@ def main():
     item_ctx = {
         **common, "ItemTitle": "淡路どり ささみジャーキー 60g", "ItemPrice": "990円",
         "ItemImage1URL-640": "img/sasami.jpg", "ItemImage1URL-origin": "img/sasami.jpg", "ItemImage1URL-146": "img/sasami.jpg",
-        # 2枚目に「愛犬と一緒」の写真を入れる見本
-        "ItemImage2URL-640": "img/dog-wide-1.jpg", "ItemImage2URL-origin": "img/dog-wide-1.jpg", "ItemImage2URL-146": "img/dog-wide-1.jpg",
-        "ItemImage3URL-640": "img/break.jpg", "ItemImage3URL-origin": "img/break.jpg", "ItemImage3URL-146": "img/break.jpg",
+        "ItemImage2URL-640": "img/break.jpg", "ItemImage2URL-origin": "img/break.jpg", "ItemImage2URL-146": "img/break.jpg",
+        "ItemImage3URL-640": "img/handcut.jpg", "ItemImage3URL-origin": "img/handcut.jpg", "ItemImage3URL-146": "img/handcut.jpg",
         "ItemDetail": "手でさくっと割れるやわらかさと、鶏の香りの強さが特長。ベビーからシニアまで、どんな子にも使える定番です。",
         "ItemSelectTag": tb.PURCHASE, "PurchaseButton": "", "AdditionalItemDetail": tb.ADDITIONAL,
     }
