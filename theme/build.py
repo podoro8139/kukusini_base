@@ -24,7 +24,8 @@ MOCK_IMG = ROOT / "wireframes" / "mock" / "img"
 BASE_CSS = HERE / "base-css"
 
 LOCAL_IMG = {
-    "LOGO": "logo.png", "LINEUP": "lineup.jpg", "SASAMI": "sasami.jpg", "BREAK": "break.jpg",
+    "LOGO": "logo.png", "MAIN1": "main1.jpg", "MAIN2": "dog-poodle-1.jpg", "MAIN3": "dog-black-1.jpg",
+    "MAIN4": "main2.jpg", "MAIN5": "dog-poodle-2.jpg", "MAIN6": "dog-black-2.jpg", "LINEUP": "lineup.jpg", "SASAMI": "sasami.jpg", "BREAK": "break.jpg",
     "HANDCUT": "handcut.jpg", "TRAY": "tray.jpg", "AWAJI": "awaji.jpg", "CHEW": "chew.jpg",
 }
 
@@ -106,6 +107,7 @@ PAGES = {
     "item.html": {"true": {"NotLoadItemsPage", "ItemPage", "ItemImage1", "ItemImage2", "ItemImage3", "ItemNowOnSale",
                            "NoItemProperPrice", "PurchaseForm", "AppsItemDetailCustom", "HasRelatedItems", "RelatedItems"}},
     "about.html": {"true": {"NotLoadItemsPage", "AboutPage", "NotItemPage"}},
+    "contact.html": {"true": {"NotLoadItemsPage", "ContactPage", "NotItemPage"}},
 }
 
 
