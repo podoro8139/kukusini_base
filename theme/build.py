@@ -25,7 +25,7 @@ BASE_CSS = HERE / "base-css"
 
 LOCAL_IMG = {
     "LOGO": "logo.png", "MAIN1": "main1.jpg", "MAIN2": "dog-poodle-1.jpg", "MAIN3": "dog-black-1.jpg",
-    "MAIN4": "main2.jpg", "MAIN5": "dog-poodle-2.jpg", "MAIN6": "dog-black-2.jpg", "LINEUP": "lineup.jpg", "SASAMI": "sasami.jpg", "BREAK": "break.jpg",
+    "MAIN4": "main2.jpg", "MAIN5": "dog-poodle-2.jpg", "LINEUP": "lineup.jpg", "SASAMI": "sasami.jpg", "BREAK": "break.jpg",
     "HANDCUT": "handcut.jpg", "TRAY": "tray.jpg", "AWAJI": "awaji.jpg", "CHEW": "chew.jpg",
 }
 
