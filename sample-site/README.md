@@ -9,13 +9,15 @@ python3 sample-site/build.py   # dist/ と kukusini-sample-site.zip を作る
 
 - `kukusini-sample-site.zip` … そのまま Netlify Drop などに上げられる（中身の一番上に index.html）
 - テンプレート本体（`theme/`）は変えていない。差し替えは `build.py` の中だけ
-- スライドは PC 16:7（`slide-N.jpg`）／スマホ 4:3（`slide-N-sp.jpg`）を出し分け、5秒ごとに切り替え
+- 愛犬のスライドは PC 16:7（`dog-*.jpg`）／スマホ 4:3（`dog-*-sp.jpg`）を出し分け、5秒ごとに切り替え
 
-| スライド | 元データ（Drive のファイル名） |
+| スライド | 写真 |
 |---|---|
-| 1 | 1796286183583.jpg |
-| 2 | 1796286187300.jpg |
-| 3 / memo-crop-1 | 1796286183555.jpg |
-| 4 / memo-crop-2 | 1796286348386.jpg |
+| 1 | もともとの写真（lineup.jpg：パッケージ5種） |
+| 2 | ふわふわの子 1796286183583.jpg |
+| 3 | 黒い子 1796286348386.jpg |
+| 4 | もともとの写真（awaji.jpg：淡路島） |
+| 5 | ふわふわの子 1796286187300.jpg |
+| 6 | 黒い子 1796286361328.mp4 の 3.6 秒目 |
 
 掲載前に、ご友人に使ってよい範囲（サイト・Instagram・広告）を確認すること。
